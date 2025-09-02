@@ -1,11 +1,19 @@
+import SelectUser from '../selectUser/SelectUser';
 import styles from './Header.module.css';
 
 
-function Header() {
+function Header({changedUser}) {
+
+    const changeUser = (e) => {
+        changedUser(e.target.value);
+        console.log(e.target.value);
+    }
+
 
     return (
         <>
-           <img className={styles.logo} src="/logo.svg" alt="Логотип журнала"/>
+            <img className={styles.logo} src="/logo.svg" alt="Логотип журнала" />
+            <SelectUser changeUser={changeUser} />
         </>
     )
 }
