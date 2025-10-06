@@ -1,9 +1,9 @@
-import { useEffect, useReducer, useRef } from 'react';
+import { useContext, useEffect, useReducer, useRef } from 'react';
 import Button from '../button/Button';
 import styles from './JournalForm.module.css';
 import { formReducer, INITIAL_STATE } from './JournalForm.state.js';
 import Input from '../input/Input.jsx';
-import { UserContext } from '../../context/user.context.js';
+import { UserContext } from '../../context/user.context';
 
 // const INITIAL_STATE = {
 //     title: true,
@@ -20,6 +20,7 @@ function JournalForm({ onSubmit }) {
     const titleRef = useRef();
     const dateRef = useRef();
     const textRef = useRef();
+    const { userId } = useContext(UserContext);
 
     const focusError = (isValid) => {
         switch (true) {
@@ -68,38 +69,38 @@ function JournalForm({ onSubmit }) {
         dispatchForm({ type: 'SUBMIT' });
     }
 
+    useEffect(() => {
+        dispatchForm({ type: 'SET_VALUE', payload: { userId } });
+    }, [userId])
+
     const onChange = (e) => {
         dispatchForm({ type: 'SET_VALUE', payload: { [e.target.name]: e.target.value } });
     }
 
 
     return (
-        <UserContext.Consumer>
-            {(context) => (
-                <form className={styles['journal-form']} onSubmit={addJournalItem}>
-                    {context.userId}
-                    <div>
-                        <Input type="text" name="title" isValid={isValid.title} ref={titleRef} onChange={onChange} value={values.title} appearence="title" />
-                    </div>
-                    <div className={styles['form-row']}>
-                        <label htmlFor="date" className={styles['form-label']}>
-                            <img src="/date.svg" alt="Иконка календаря" />
-                            <span>Дата</span>
-                        </label>
-                        <Input type="date" id="date" name="date" isValid={isValid.date} ref={dateRef} onChange={onChange} value={values.date} />
-                    </div>
-                    <div className={styles['form-row']}>
-                        <label htmlFor="tag" className={styles['form-label']}>
-                            <img src="/dir.svg" alt="Иконка папки" />
-                            <span>Метки</span>
-                        </label>
-                        <Input type="text" name="tag" isValid={isValid.text} onChange={onChange} value={values.tag} id="tag" />
-                    </div>
-                    <textarea name="text" ref={textRef} onChange={onChange} value={values.text} id="" cols="30" rows="10"></textarea>
-                    <Button text="Сохранить" />
-                </form>
-            )}
-        </UserContext.Consumer>
+
+        <form className={styles['journal-form']} onSubmit={addJournalItem}>
+            <div>
+                <Input type="text" name="title" isValid={isValid.title} ref={titleRef} onChange={onChange} value={values.title} appearence="title" />
+            </div>
+            <div className={styles['form-row']}>
+                <label htmlFor="date" className={styles['form-label']}>
+                    <img src="/date.svg" alt="Иконка календаря" />
+                    <span>Дата</span>
+                </label>
+                <Input type="date" id="date" name="date" isValid={isValid.date} ref={dateRef} onChange={onChange} value={values.date} />
+            </div>
+            <div className={styles['form-row']}>
+                <label htmlFor="tag" className={styles['form-label']}>
+                    <img src="/dir.svg" alt="Иконка папки" />
+                    <span>Метки</span>
+                </label>
+                <Input type="text" name="tag" isValid={isValid.text} onChange={onChange} value={values.tag} id="tag" />
+            </div>
+            <textarea name="text" ref={textRef} onChange={onChange} value={values.text} id="" cols="30" rows="10"></textarea>
+            <Button>Сохранить</Button>
+        </form>
     )
 }
 

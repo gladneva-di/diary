@@ -1,5 +1,4 @@
 import './App.css';
-import Button from './components/button/Button';
 import Body from './layouts/Body/Body';
 import LeftPanel from './layouts/leftPanel/LeftPanel';
 import JournalList from './components/journalList/JournalList';
@@ -7,8 +6,7 @@ import Header from './components/header/Header';
 import JournalAddButton from './components/journalAddButton/journalAddButton';
 import JournalForm from './components/journalForm/JournalForm';
 import { useLocalStorage } from './hooks/use-localstorage.hook';
-import { UserContext } from './context/user.context';
-
+import { UserContextProvider } from './context/user.context';
 
 const INITIAL_DATA = [
   // {
@@ -40,20 +38,21 @@ function App() {
 
   const [items, setItems] = useLocalStorage('data');
 
+  console.log("App");
+
   const addItem = item => {
     console.log(item.date);
         console.log(items.length);
 
     setItems([...mapItems(items), {
-      text: item.text,
-      title: item.title,
+      ...item,
       date: new Date(item.date),
       id: items.length > 0 ? Math.max(...items.map(i => i.id)) + 1 : 1
     }]);
   };
 
   return (
-    <UserContext.Provider value={{userId: items.length}}>
+    <UserContextProvider>
       <div className="app">
         <LeftPanel>
           <Header />
@@ -65,7 +64,7 @@ function App() {
           <JournalForm onSubmit={addItem} />
         </Body>
       </div>
-    </UserContext.Provider>
+    </UserContextProvider>
   )
 }
 

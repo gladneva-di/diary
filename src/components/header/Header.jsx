@@ -1,19 +1,26 @@
+import { useCallback, useState } from 'react';
+import Button from '../button/Button';
 import SelectUser from '../selectUser/SelectUser';
-import styles from './Header.module.css';
+import Logo from '../logo/logo';
+
+const logos = ['/logo.svg', '/vite.svg'];
 
 
-function Header({changedUser}) {
+function Header() {
 
-    const changeUser = (e) => {
-        changedUser(e.target.value);
-        console.log(e.target.value);
-    }
+    const [logoIndex, setLogoIndex] = useState(0);
 
+    console.log("Header");
+
+    const toggleLogo = useCallback( () => {
+        setLogoIndex(state => Number(!state));
+    }, [logoIndex]);
 
     return (
         <>
-            <img className={styles.logo} src="/logo.svg" alt="Логотип журнала" />
-            <SelectUser changeUser={changeUser} />
+            <Logo image={logos[logoIndex]} />
+            <SelectUser />
+            <Button onClick={toggleLogo}>Сменить лого</Button>
         </>
     )
 }

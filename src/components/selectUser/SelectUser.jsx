@@ -1,18 +1,22 @@
 import styles from './SelectUser.module.css';
+import { UserContext } from '../../context/user.context';
+import { useContext } from 'react';
 
 
-function SelectUser({changedUser}) {
+
+
+function SelectUser() {
+    const { userId, setUserId } = useContext(UserContext);
 
     const changeUser = (e) => {
-        changedUser(e.target.value);
-        console.log(e.target.value);
+        setUserId(Number(e.target.value));
     }
 
 
     return (
         <>
             <img className={styles.logo} src="/logo.svg" alt="Логотип журнала" />
-            <select name="user" id="user" onChange={changeUser}>
+            <select name="user" id="user" value={userId} onChange={changeUser}>
                 <option value="1">Антон</option>
                 <option value="2">Вася</option>
             </select>
