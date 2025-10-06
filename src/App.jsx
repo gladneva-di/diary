@@ -7,6 +7,7 @@ import JournalAddButton from './components/journalAddButton/journalAddButton';
 import JournalForm from './components/journalForm/JournalForm';
 import { useLocalStorage } from './hooks/use-localstorage.hook';
 import { UserContextProvider } from './context/user.context';
+import { useState } from 'react';
 
 const INITIAL_DATA = [
   // {
@@ -37,31 +38,46 @@ function mapItems(items) {
 function App() {
 
   const [items, setItems] = useLocalStorage('data');
+  const [selectedItem, setSelectedItem] = useState(null);
 
   console.log("App");
 
   const addItem = item => {
-    console.log(item.date);
-        console.log(items.length);
 
-    setItems([...mapItems(items), {
-      ...item,
-      date: new Date(item.date),
-      id: items.length > 0 ? Math.max(...items.map(i => i.id)) + 1 : 1
-    }]);
-  };
+    if (!item.id) {
+      setItems([...mapItems(items), {
+        ...item,
+        date: new Date(item.date),
+        id: items.length > 0 ? Math.max(...items.map(i => i.id)) + 1 : 1
+      }]);
+    } else {
+      setItems([...mapItems(items).map(i => {
+        if(i.id === item.id) {
+          return {
+            ...item
+          }
+        }
+        return i;
+      })])
+    };
+  }
+
+  const deleteItem = (id) => {
+    setItems([...items.filter(i => i.id !== id)])
+  }
+
 
   return (
     <UserContextProvider>
       <div className="app">
         <LeftPanel>
           <Header />
-          <JournalAddButton />
+          <JournalAddButton clearForm={() => setSelectedItem(null)} />
 
-          <JournalList items={mapItems(items)} />
+          <JournalList items={mapItems(items)} setItem={setSelectedItem} />
         </LeftPanel>
         <Body>
-          <JournalForm onSubmit={addItem} />
+          <JournalForm onSubmit={addItem} data={selectedItem} onDelete={deleteItem}/>
         </Body>
       </div>
     </UserContextProvider>

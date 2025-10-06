@@ -11,7 +11,7 @@ import { UserContext } from '../../context/user.context';
 //     date: true,
 // }
 
-function JournalForm({ onSubmit }) {
+function JournalForm({ onSubmit, data, onDelete }) {
 
     const [formState, dispatchForm] = useReducer(formReducer, INITIAL_STATE);
 
@@ -37,6 +37,14 @@ function JournalForm({ onSubmit }) {
         }
     }
 
+    useEffect(() => {
+        if (!data) {
+            dispatchForm({ type: 'CLEAR' });
+            dispatchForm({ type: 'SET_VALUE', payload: { userId } });
+        }
+        dispatchForm({ type: 'SET_VALUE', payload: { ...data } });
+    }, [data]);
+
     // const [formValidState, setFormValidState] = useState(INITIAL_STATE);
 
     useEffect(() => {
@@ -60,9 +68,10 @@ function JournalForm({ onSubmit }) {
             console.log('очистка формы')
             onSubmit(values);
             dispatchForm({ type: 'CLEAR' });
+            dispatchForm({ type: 'SET_VALUE', payload: { userId } });
         }
 
-    }, [isFormReadyToSubmit, values, onSubmit])
+    }, [isFormReadyToSubmit, values, onSubmit, userId])
 
     const addJournalItem = (e) => {
         e.preventDefault();
@@ -77,19 +86,28 @@ function JournalForm({ onSubmit }) {
         dispatchForm({ type: 'SET_VALUE', payload: { [e.target.name]: e.target.value } });
     }
 
+    const deleteJournalItem = () => {
+        onDelete(data.id);
+        dispatchForm({ type: 'CLEAR' });
+        dispatchForm({ type: 'SET_VALUE', payload: { userId } });
+    }
+
 
     return (
 
         <form className={styles['journal-form']} onSubmit={addJournalItem}>
-            <div>
-                <Input type="text" name="title" isValid={isValid.title} ref={titleRef} onChange={onChange} value={values.title} appearence="title" />
+            <div className={styles['form-row']}>
+                <Input appearence="title" type="text" name="title" isValid={isValid.title} ref={titleRef} onChange={onChange} value={values.title} />
+                {data?.id && <button className={styles['delete']} type='button' onClick={deleteJournalItem}>
+                    <img src='/del.svg' alt="Кнопка удалить" />
+                </button>}
             </div>
             <div className={styles['form-row']}>
                 <label htmlFor="date" className={styles['form-label']}>
                     <img src="/date.svg" alt="Иконка календаря" />
                     <span>Дата</span>
                 </label>
-                <Input type="date" id="date" name="date" isValid={isValid.date} ref={dateRef} onChange={onChange} value={values.date} />
+                <Input type="date" id="date" name="date" isValid={isValid.date} ref={dateRef} onChange={onChange} value={values.date ? new Date(values.date).toISOString().slice(0, 10) : ''} />
             </div>
             <div className={styles['form-row']}>
                 <label htmlFor="tag" className={styles['form-label']}>
